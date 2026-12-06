@@ -2,7 +2,7 @@
 **Candidate Name:** Ayush Raj Verma  
 **Institution & Roll Identifier:** VIT Bhopal University | 23BCE10914  
 **GitHub Repository Link:** https://github.com/AyushRVerma/yubi-challenge-bond-pricing  
-**Target Commit Hash:** 1d6a38fcd0cf6fa3dc25562f6a74add48b21b97d (frozen code commit; docs SHA at HEAD)
+**Target Commit Hash:** 87facd10aa85dd4decb315a463c7723d8a7622fe (frozen code commit; docs SHA at HEAD)
 
 ## 1. Problem Definition
 Institutional debt platforms require deterministic, audit-grade bond valuation across heterogeneous market curves, day-count rules, irregular coupon schedules, and issuance demand curves. Standard floating-point (`double`) arithmetic introduces rounding drift across multi-year accruals, while naive schedule builders fail on long stubs, amortizing notionals, callable exercises, and ex-dividend settlements.
