@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yubi High-Precision Bond Pricing Engine</title>
+  <style>
+    :root {
+      --bg: #0b1020; --panel: #131b31; --border: #253256;
+      --text: #e6ecff; --muted: #93a3c7; --accent: #38bdf8;
+      --green: #34d399; --red: #f87171; --amber: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 24px; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.45;
+    }
+    .container { max-width: 1240px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+    h1 { margin: 0; font-size: 1.4rem; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; background: #162447; border: 1px solid var(--border); }
+    .badge.ok { color: var(--green); border-color: #1f6f54; }
+    .badge.err { color: var(--red); border-color: #7f2929; }
+    .grid { display: grid; grid-template-columns: 1fr 1.35fr; gap: 18px; }
+    @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 18px; }
+    .card h2 { margin: 0 0 12px; font-size: 1rem; color: var(--accent); }
+    textarea {
+      width: 100%; height: 420px; background: #090e1c; color: #cfe0ff;
+      border: 1px solid var(--border); border-radius: 8px; padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; resize: vertical;
+    }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    button {
+      background: var(--accent); color: #06101f; border: none; border-radius: 6px;
+      padding: 8px 14px; font-weight: 600; cursor: pointer; font-size: 0.85rem;
+    }
+    button.secondary { background: #1e2a4a; color: var(--text); border: 1px solid var(--border); }
+    button:disabled { opacity: 0.55; cursor: wait; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+    th:first-child, td:first-child { text-align: left; font-weight: 600; }
+    th { color: var(--muted); font-weight: 600; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .kpi { background: #0c1326; border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+    .kpi .label { font-size: 0.75rem; color: var(--muted); }
+    .kpi .val { font-size: 1.05rem; font-weight: 700; margin-top: 2px; }
+    .error-box { background: #2c1215; border: 1px solid #7f2929; color: #fecaca; padding: 10px; border-radius: 8px; margin-bottom: 12px; display: none; }
+    .scroll-x { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Yubi High-Precision Bond Pricing Engine</h1>
+        <div style="color:var(--muted);font-size:0.85rem;">Dual-Path DECIMAL128 + Primitive Engine | Par-to-Zero Bootstrap | Price Elasticity</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span id="healthBadge" class="badge">Health: checking...</span>
+        <span id="invariantBadge" class="badge">Invariants: --</span>
+      </div>
+    </header>
+
+    <div id="errorBox" class="error-box"></div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Evaluation Payload (JSON)</h2>
+        <textarea id="payloadInput" spellcheck="false"></textarea>
+        <div class="actions">
+          <button id="evalBtn" onclick="evaluatePortfolio()">Price &amp; Analyze</button>
+          <button id="benchBtn" class="secondary" onclick="runBenchmark()">Run 10k Benchmark</button>
+          <button class="secondary" onclick="loadSample()">Reset Sample</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>Bond Valuations &amp; Risk Sensitivities</h2>
+          <div class="scroll-x">
+            <table id="valTable">
+              <thead>
+                <tr><th>Bond ID</th><th>Clean%</th><th>Dirty%</th><th>Accrued%</th><th>YTM%</th><th>YTW%</th><th>ModDur</th><th>Convex</th><th>ExDiv</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Price Elasticity of Demand &amp; Book Clearing</h2>
+          <div id="elastKpis" class="kpis"></div>
+          <div class="scroll-x">
+            <table id="elastTable">
+              <thead>
+                <tr><th>Shock (bps)</th><th>Price%</th><th>Yield%</th><th>Quantity</th><th>Arc Elasticity</th><th>Proceeds</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>High-Throughput Batch Benchmark (10,000 Out-of-Sample Bonds)</h2>
+          <div id="benchKpis" class="kpis">
+            <div class="kpi"><div class="label">Status</div><div class="val">Click "Run 10k Benchmark"</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const fmt = (n, d = 4) => n == null ? '--' : Number(n).toFixed(d);
+    const fmtInt = (n) => n == null ? '--' : Number(n).toLocaleString(undefined, { maximumFractionDigits: 2 });
+
+    function showError(msg) {
+      const box = document.getElementById('errorBox');
+      if (!msg) { box.style.display = 'none'; return; }
+      box.textContent = msg;
+      box.style.display = 'block';
+    }
+
+    async function checkHealth() {
+      const el = document.getElementById('healthBadge');
+      try {
+        const res = await fetch('/actuator/health');
+        const data = await res.json();
+        el.textContent = 'Health: ' + (data.status || 'UNKNOWN');
+        el.className = 'badge ' + (data.status === 'UP' ? 'ok' : 'err');
+      } catch {
+        el.textContent = 'Health: DOWN';
+        el.className = 'badge err';
+      }
+    }
+
+    async function loadSample() {
+      showError('');
+      const res = await fetch('/api/v1/bonds/sample');
+      const data = await res.json();
+      document.getElementById('payloadInput').value = JSON.stringify(data, null, 2);
+      await evaluatePortfolio();
+    }
+
+    async function evaluatePortfolio() {
+      showError('');
+      const btn = document.getElementById('evalBtn');
+      btn.disabled = true;
+      try {
+        const body = document.getElementById('payloadInput').value;
+        const res = await fetch('/api/v1/bonds/evaluate', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || data.error || 'Evaluation failed');
+
+        const inv = document.getElementById('invariantBadge');
+        inv.textContent = 'Invariants: ' + (data.invariantsPassed ? 'PASSED' : 'FAILED');
+        inv.className = 'badge ' + (data.invariantsPassed ? 'ok' : 'err');
+
+        const tbody = document.querySelector('#valTable tbody');
+        tbody.innerHTML = data.valuations.map(v => {
+          const accPct = v.dirtyPricePct - v.cleanPricePct;
+          return `<tr>
+            <td>${v.bondId}</td><td>${fmt(v.cleanPricePct)}</td><td>${fmt(v.dirtyPricePct)}</td>
+            <td>${fmt(accPct)}</td><td>${fmt(v.yieldToMaturity * 100)}</td><td>${fmt(v.yieldToWorst * 100)}</td>
+            <td>${fmt(v.modifiedDuration)}</td><td>${fmt(v.convexity, 2)}</td><td>${v.exDividend}</td>
+          </tr>`;
+        }).join('');
+
+        const el = data.elasticityReport;
+        if (el) {
+          document.getElementById('elastKpis').innerHTML = `
+            <div class="kpi"><div class="label">Target Bond</div><div class="val">${el.bondId}</div></div>
+            <div class="kpi"><div class="label">Regime / Eps_d</div><div class="val">${el.demandRegime} (${fmt(el.pointElasticity, 2)})</div></div>
+            <div class="kpi"><div class="label">Clearing Price%</div><div class="val">${fmt(el.clearingPricePct)}</div></div>
+            <div class="kpi"><div class="label">Oversubscription</div><div class="val">${fmt(el.oversubscriptionRatio, 2)}x</div></div>`;
+          document.querySelector('#elastTable tbody').innerHTML = el.shockLadder.map(pt => `<tr>
+            <td>${pt.shockBps}</td><td>${fmt(pt.pricePct)}</td><td>${fmt(pt.yield * 100)}</td>
+            <td>${fmtInt(pt.quantity)}</td><td>${fmt(pt.arcElasticity)}</td><td>${fmtInt(pt.proceeds)}</td>
+          </tr>`).join('');
+        }
+      } catch (e) {
+        showError(e.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function runBenchmark() {
+      showError('');
+      const btn = document.getElementById('benchBtn');
+      btn.disabled = true;
+      try {
+        const body = document.getElementById('payloadInput').value;
+        const res = await fetch('/api/v1/bonds/benchmark?count=10000&threads=4', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body
+        });
+        const bm = await res.json();
+        if (!res.ok) throw new Error(bm.message || 'Benchmark failed');
+        document.getElementById('benchKpis').innerHTML = `
+          <div class="kpi"><div class="label">Exact DECIMAL128</div><div class="val">${Math.round(bm.exactBondsPerSec).toLocaleString()} bonds/s</div></div>
+          <div class="kpi"><div class="label">Fast Primitive</div><div class="val">${Math.round(bm.fastBondsPerSec).toLocaleString()} bonds/s</div></div>
+          <div class="kpi"><div class="label">Fast P50 / P99</div><div class="val">${fmt(bm.fastP50Us, 1)} / ${fmt(bm.fastP99Us, 1)} us</div></div>
+          <div class="kpi"><div class="label">Speedup / Max Delta</div><div class="val">${fmt(bm.speedupFactor, 1)}x / ${Number(bm.maxExactVsFastDiffPct).toExponential(2)}%</div></div>`;
+      } catch (e) {
+        showError(e.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    checkHealth();
+    loadSample();
+  </script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+{
+  "tradeDate": "2026-06-15",
+  "curveId": "IN-GSEC-PAR-BOOTSTRAPPED",
+  "interpolation": "LOG_LINEAR_DF",
+  "parQuotes": [
+    { "maturityYears": 0.5, "parCouponRate": 0.0640, "frequency": "SEMI_ANNUAL" },
+    { "maturityYears": 1.0, "parCouponRate": 0.0655, "frequency": "SEMI_ANNUAL" },
+    { "maturityYears": 2.0, "parCouponRate": 0.0672, "frequency": "SEMI_ANNUAL" },
+    { "maturityYears": 3.0, "parCouponRate": 0.0685, "frequency": "SEMI_ANNUAL" },
+    { "maturityYears": 5.0, "parCouponRate": 0.0702, "frequency": "SEMI_ANNUAL" },
+    { "maturityYears": 7.0, "parCouponRate": 0.0714, "frequency": "SEMI_ANNUAL" },
+    { "maturityYears": 10.0, "parCouponRate": 0.0725, "frequency": "SEMI_ANNUAL" },
+    { "maturityYears": 30.0, "parCouponRate": 0.0745, "frequency": "SEMI_ANNUAL" }
+  ],
+  "bonds": [
+    {
+      "bondId": "CORP-BULLET-2031",
+      "issueDate": "2024-03-15",
+      "maturityDate": "2031-03-15",
+      "faceValue": 1000.00,
+      "couponRate": 0.0825,
+      "frequency": "SEMI_ANNUAL",
+      "dayCount": "THIRTY_360_US",
+      "businessDayConvention": "MODIFIED_FOLLOWING",
+      "calendarId": "IN_MUMBAI",
+      "endOfMonth": true,
+      "stubType": "AUTO_SHORT_FRONT",
+      "settlementLagDays": 1,
+      "exDividendDays": 0,
+      "zSpread": 0.0095
+    },
+    {
+      "bondId": "INFRA-AMORT-2030",
+      "issueDate": "2024-06-30",
+      "maturityDate": "2030-06-30",
+      "faceValue": 1000.00,
+      "couponRate": 0.0860,
+      "frequency": "QUARTERLY",
+      "dayCount": "ACT_365F",
+      "businessDayConvention": "MODIFIED_FOLLOWING",
+      "calendarId": "IN_MUMBAI",
+      "endOfMonth": true,
+      "stubType": "AUTO_SHORT_FRONT",
+      "settlementLagDays": 2,
+      "exDividendDays": 0,
+      "amortizationSchedule": [
+        { "paymentDate": "2027-06-30", "principalFraction": 0.25 },
+        { "paymentDate": "2028-06-30", "principalFraction": 0.25 },
+        { "paymentDate": "2029-06-30", "principalFraction": 0.25 },
+        { "paymentDate": "2030-06-30", "principalFraction": 0.25 }
+      ],
+      "zSpread": 0.0135
+    },
+    {
+      "bondId": "PSU-STEP-CALL-32",
+      "issueDate": "2024-01-31",
+      "maturityDate": "2032-01-31",
+      "faceValue": 1000.00,
+      "couponRate": 0.0750,
+      "frequency": "SEMI_ANNUAL",
+      "dayCount": "ACT_ACT_ICMA",
+      "businessDayConvention": "FOLLOWING",
+      "calendarId": "IN_MUMBAI",
+      "endOfMonth": true,
+      "stubType": "AUTO_SHORT_FRONT",
+      "settlementLagDays": 1,
+      "exDividendDays": 0,
+      "couponSteps": [
+        { "effectiveDate": "2024-01-31", "couponRate": 0.0750 },
+        { "effectiveDate": "2027-01-31", "couponRate": 0.0840 },
+        { "effectiveDate": "2030-01-31", "couponRate": 0.0910 }
+      ],
+      "callSchedule": [
+        { "callDate": "2028-01-31", "callPricePct": 101.50 },
+        { "callDate": "2030-01-31", "callPricePct": 100.50 }
+      ],
+      "zSpread": 0.0065
+    },
+    {
+      "bondId": "LONG-STUB-ICMA",
+      "issueDate": "2025-10-10",
+      "maturityDate": "2029-06-30",
+      "faceValue": 1000.00,
+      "couponRate": 0.0780,
+      "frequency": "SEMI_ANNUAL",
+      "dayCount": "ACT_ACT_ICMA",
+      "businessDayConvention": "MODIFIED_FOLLOWING",
+      "calendarId": "TARGET",
+      "endOfMonth": true,
+      "stubType": "LONG_FRONT",
+      "settlementLagDays": 2,
+      "exDividendDays": 0,
+      "zSpread": 0.0080
+    },
+    {
+      "bondId": "EXDIV-WINDOW-28",
+      "issueDate": "2023-06-20",
+      "maturityDate": "2028-06-20",
+      "faceValue": 1000.00,
+      "couponRate": 0.0790,
+      "frequency": "SEMI_ANNUAL",
+      "dayCount": "ACT_360",
+      "businessDayConvention": "MODIFIED_FOLLOWING",
+      "calendarId": "US_NY",
+      "endOfMonth": false,
+      "stubType": "AUTO_SHORT_FRONT",
+      "settlementLagDays": 1,
+      "exDividendDays": 7,
+      "zSpread": 0.0050
+    },
+    {
+      "bondId": "ZERO-COUPON-2036",
+      "issueDate": "2026-01-15",
+      "maturityDate": "2036-01-15",
+      "faceValue": 1000.00,
+      "couponRate": 0.0000,
+      "frequency": "ZERO",
+      "dayCount": "ACT_365F",
+      "businessDayConvention": "MODIFIED_FOLLOWING",
+      "calendarId": "IN_MUMBAI",
+      "endOfMonth": false,
+      "stubType": "AUTO_SHORT_FRONT",
+      "settlementLagDays": 1,
+      "exDividendDays": 0,
+      "zSpread": 0.0040
+    }
+  ],
+  "elasticitySpec": {
+    "targetBondId": "CORP-BULLET-2031",
+    "baseQuantity": 100000000,
+    "parametricElasticity": -1.85,
+    "targetIssuanceQuantity": 75000000,
+    "orderBook": [
+      { "investorId": "BANK-A", "quantity": 25000000, "limitPricePct": 101.80 },
+      { "investorId": "MF-B",   "quantity": 30000000, "limitPricePct": 101.10 },
+      { "investorId": "INS-C",  "quantity": 25000000, "limitPricePct": 100.35 },
+      { "investorId": "PF-D",   "quantity": 20000000, "limitPricePct": 99.60 },
+      { "investorId": "HF-E",   "quantity": 25000000, "limitPricePct": 98.40 }
+    ]
+  }
+}
